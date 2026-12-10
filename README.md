@@ -6,12 +6,38 @@ tracks the resulting portfolio, and reports how the strategy would have
 performed: returns, risk, drawdowns and trades. A web dashboard on top makes
 the results easy to explore.
 
+## Getting started
+
+Requires Python 3.10 or newer.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+Load and validate a CSV of daily prices (for example, one exported from Yahoo
+Finance):
+
+```python
+from backtester import load_csv
+
+prices = load_csv("tests/fixtures/sample_prices.csv")
+print(prices.head())
+```
+
+`load_csv` returns a DataFrame indexed by date with float columns `open`,
+`high`, `low`, `close` and `volume`. It raises `DataError` with the offending
+dates if the file has missing values, duplicate dates, non-positive prices or
+highs and lows that don't fit the day's open and close.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands as its
 own pull request with tests.
 
-- [ ] **1. Project setup and CSV data loader.** Package layout, a loader that
+- [x] **1. Project setup and CSV data loader.** Package layout, a loader that
   reads daily OHLCV price data from CSV and validates it, and pytest tests.
 - [ ] **2. Market data download.** Fetch daily prices from Yahoo Finance
   (yfinance) and cache them locally as CSV so tests and reruns work offline.
