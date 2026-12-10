@@ -1,0 +1,34 @@
+# quant-backtester
+
+A backtesting engine for trading strategies, written in Python. It replays
+historical market data day by day, lets a strategy decide what to buy and sell,
+tracks the resulting portfolio, and reports how the strategy would have
+performed: returns, risk, drawdowns and trades. A web dashboard on top makes
+the results easy to explore.
+
+## Roadmap
+
+The project is built in small, self-contained milestones. Each one lands as its
+own pull request with tests.
+
+- [ ] **1. Project setup and CSV data loader.** Package layout, a loader that
+  reads daily OHLCV price data from CSV and validates it, and pytest tests.
+- [ ] **2. Market data download.** Fetch daily prices from Yahoo Finance
+  (yfinance) and cache them locally as CSV so tests and reruns work offline.
+- [ ] **3. Strategy interface.** A base `Strategy` class that turns price
+  history into target positions, plus buy-and-hold and moving-average
+  crossover as first examples.
+- [ ] **4. Portfolio accounting.** Cash, positions, order fills, commissions
+  and slippage, with a full trade log.
+- [ ] **5. Backtest engine.** The main loop that ties data, strategy and
+  portfolio together without look-ahead bias, producing an equity curve.
+- [ ] **6. Performance metrics.** Total and annualized return, volatility,
+  Sharpe ratio, maximum drawdown, win rate and turnover.
+- [ ] **7. Continuous integration.** GitHub Actions running tests and linting
+  on every pull request.
+- [ ] **8. More strategies and parameter sweeps.** Momentum and mean-reversion
+  strategies, and a grid search over strategy parameters.
+- [ ] **9. Dashboard.** A Streamlit app to pick a ticker, strategy and dates,
+  then view the equity curve, drawdown chart, metrics and trades.
+- [ ] **10. Benchmarking and validation.** Comparison against a buy-and-hold
+  benchmark such as SPY, and walk-forward testing to check for overfitting.
