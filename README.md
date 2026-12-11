@@ -32,6 +32,19 @@ print(prices.head())
 dates if the file has missing values, duplicate dates, non-positive prices or
 highs and lows that don't fit the day's open and close.
 
+Download daily prices from Yahoo Finance instead:
+
+```python
+from backtester import download_prices
+
+spy = download_prices("SPY", "2020-01-01", "2025-01-01")
+```
+
+Prices are adjusted for splits and dividends. The first call saves the data
+to `data/cache/SPY_2020-01-01_2025-01-01.csv`; later calls with the same ticker
+and dates read that file, so reruns are fast and work offline. Pass
+`refresh=True` to download again.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands as its
@@ -39,7 +52,7 @@ own pull request with tests.
 
 - [x] **1. Project setup and CSV data loader.** Package layout, a loader that
   reads daily OHLCV price data from CSV and validates it, and pytest tests.
-- [ ] **2. Market data download.** Fetch daily prices from Yahoo Finance
+- [x] **2. Market data download.** Fetch daily prices from Yahoo Finance
   (yfinance) and cache them locally as CSV so tests and reruns work offline.
 - [ ] **3. Strategy interface.** A base `Strategy` class that turns price
   history into target positions, plus buy-and-hold and moving-average
