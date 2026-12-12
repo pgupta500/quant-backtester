@@ -45,6 +45,20 @@ to `data/cache/SPY_2020-01-01_2025-01-01.csv`; later calls with the same ticker
 and dates read that file, so reruns are fast and work offline. Pass
 `refresh=True` to download again.
 
+Turn prices into daily target positions with a strategy. A position is the
+fraction of the portfolio to hold, from 0 (all cash) to 1 (fully invested):
+
+```python
+from backtester import BuyAndHold, MovingAverageCrossover
+
+strategy = MovingAverageCrossover(short_window=50, long_window=200)
+positions = strategy.target_positions(spy)
+```
+
+To write your own, subclass `Strategy` and implement `compute_positions`.
+`target_positions` checks the result: one value per date, nothing missing,
+everything between 0 and 1. A position on day t may only use data up to day t.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands as its
@@ -54,7 +68,7 @@ own pull request with tests.
   reads daily OHLCV price data from CSV and validates it, and pytest tests.
 - [x] **2. Market data download.** Fetch daily prices from Yahoo Finance
   (yfinance) and cache them locally as CSV so tests and reruns work offline.
-- [ ] **3. Strategy interface.** A base `Strategy` class that turns price
+- [x] **3. Strategy interface.** A base `Strategy` class that turns price
   history into target positions, plus buy-and-hold and moving-average
   crossover as first examples.
 - [ ] **4. Portfolio accounting.** Cash, positions, order fills, commissions
