@@ -59,6 +59,21 @@ To write your own, subclass `Strategy` and implement `compute_positions`.
 `target_positions` checks the result: one value per date, nothing missing,
 everything between 0 and 1. A position on day t may only use data up to day t.
 
+A `Portfolio` turns target positions into trades, with costs:
+
+```python
+from backtester import Portfolio
+
+portfolio = Portfolio(initial_cash=100_000, commission_rate=0.001, slippage_rate=0.0005)
+portfolio.rebalance(date, price=470.0, target_position=1.0)
+portfolio.equity(480.0)  # cash plus holdings at a given price
+portfolio.trade_log()  # one row per trade
+```
+
+Buys are capped by available cash including commission, so cash never goes
+negative. Fractional shares are allowed, and trades smaller than
+`min_trade_value` are skipped.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands as its
@@ -71,7 +86,7 @@ own pull request with tests.
 - [x] **3. Strategy interface.** A base `Strategy` class that turns price
   history into target positions, plus buy-and-hold and moving-average
   crossover as first examples.
-- [ ] **4. Portfolio accounting.** Cash, positions, order fills, commissions
+- [x] **4. Portfolio accounting.** Cash, positions, order fills, commissions
   and slippage, with a full trade log.
 - [ ] **5. Backtest engine.** The main loop that ties data, strategy and
   portfolio together without look-ahead bias, producing an equity curve.
