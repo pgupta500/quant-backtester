@@ -2,6 +2,7 @@
 
 from backtester.data import PRICE_COLUMNS, DataError, load_csv, validate_ohlcv
 from backtester.download import download_prices
+from backtester.portfolio import Portfolio, PortfolioError, Trade
 from backtester.strategy import (
     BuyAndHold,
     MovingAverageCrossover,
@@ -14,8 +15,11 @@ __all__ = [
     "BuyAndHold",
     "DataError",
     "MovingAverageCrossover",
+    "Portfolio",
+    "PortfolioError",
     "Strategy",
     "StrategyError",
+    "Trade",
     "download_prices",
     "load_csv",
     "validate_ohlcv",
