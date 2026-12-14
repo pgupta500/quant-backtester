@@ -74,6 +74,28 @@ Buys are capped by available cash including commission, so cash never goes
 negative. Fractional shares are allowed, and trades smaller than
 `min_trade_value` are skipped.
 
+`run_backtest` puts it all together:
+
+```python
+from backtester import MovingAverageCrossover, download_prices, run_backtest
+
+prices = download_prices("SPY", "2015-01-01", "2025-01-01")
+result = run_backtest(
+    prices,
+    MovingAverageCrossover(50, 200),
+    initial_cash=100_000,
+    commission_rate=0.001,
+)
+print(f"{result.strategy_name}: {result.total_return:.1%}")
+result.equity  # portfolio value at each close
+result.trades  # every buy and sell
+```
+
+The strategy decides at each day's close, and the engine trades at the next
+day's open. Acting on a signal only after it could really be known avoids
+look-ahead bias. For example, if the signal turns on at Monday's close, the
+buy happens at Tuesday's open, and Monday's equity is still all cash.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands as its
@@ -88,7 +110,7 @@ own pull request with tests.
   crossover as first examples.
 - [x] **4. Portfolio accounting.** Cash, positions, order fills, commissions
   and slippage, with a full trade log.
-- [ ] **5. Backtest engine.** The main loop that ties data, strategy and
+- [x] **5. Backtest engine.** The main loop that ties data, strategy and
   portfolio together without look-ahead bias, producing an equity curve.
 - [ ] **6. Performance metrics.** Total and annualized return, volatility,
   Sharpe ratio, maximum drawdown, win rate and turnover.
