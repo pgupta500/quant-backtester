@@ -96,6 +96,28 @@ day's open. Acting on a signal only after it could really be known avoids
 look-ahead bias. For example, if the signal turns on at Monday's close, the
 buy happens at Tuesday's open, and Monday's equity is still all cash.
 
+`summarize` scores a finished backtest:
+
+```python
+from backtester import summarize
+
+summarize(result, risk_free_rate=0.04)
+```
+
+| Metric | Meaning |
+| --- | --- |
+| `total_return` | Growth over the whole period, e.g. 0.25 for +25% |
+| `annualized_return` | The yearly rate that compounds to the total return |
+| `annualized_volatility` | Standard deviation of daily returns, scaled to a year |
+| `sharpe_ratio` | Yearly return above the risk-free rate, per unit of volatility |
+| `max_drawdown` | Worst fall from a previous high, e.g. -0.20 for -20% |
+| `win_rate` | Share of sells that made money after commissions |
+| `turnover` | Value traded per year divided by average equity |
+| `trades` | Number of trades |
+
+For example, equity of 100, 110 and 99 has a total return of -1% and a max
+drawdown of -10%, because 99 is 10% below the earlier high of 110.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands as its
@@ -112,7 +134,7 @@ own pull request with tests.
   and slippage, with a full trade log.
 - [x] **5. Backtest engine.** The main loop that ties data, strategy and
   portfolio together without look-ahead bias, producing an equity curve.
-- [ ] **6. Performance metrics.** Total and annualized return, volatility,
+- [x] **6. Performance metrics.** Total and annualized return, volatility,
   Sharpe ratio, maximum drawdown, win rate and turnover.
 - [ ] **7. Continuous integration.** GitHub Actions running tests and linting
   on every pull request.
