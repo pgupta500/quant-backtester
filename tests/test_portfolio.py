@@ -127,7 +127,7 @@ def test_cash_and_shares_never_go_negative():
     prices = [100, 104, 97, 110, 90, 95, 120, 118]
     targets = [1.0, 0.3, 1.0, 0.0, 0.7, 1.0, 0.2, 1.0]
 
-    for day, (price, target) in enumerate(zip(prices, targets)):
+    for day, (price, target) in enumerate(zip(prices, targets, strict=True)):
         portfolio.rebalance(DAY1 + pd.Timedelta(days=day), float(price), target)
         assert portfolio.cash >= 0
         assert portfolio.shares >= 0

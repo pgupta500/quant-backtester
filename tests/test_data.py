@@ -26,7 +26,7 @@ def test_loads_sample_file():
     assert prices.index.name == "date"
     assert prices.index[0] == pd.Timestamp("2024-01-02")
     assert prices.loc["2024-01-16", "close"] == pytest.approx(103.10)
-    assert (prices.dtypes == float).all()
+    assert all(pd.api.types.is_float_dtype(dtype) for dtype in prices.dtypes)
 
 
 def test_normalizes_column_names_and_drops_extra_columns(tmp_path):
