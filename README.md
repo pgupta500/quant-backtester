@@ -1,5 +1,7 @@
 # quant-backtester
 
+[![CI](https://github.com/pgupta500/quant-backtester/actions/workflows/ci.yml/badge.svg)](https://github.com/pgupta500/quant-backtester/actions/workflows/ci.yml)
+
 A backtesting engine for trading strategies, written in Python. It replays
 historical market data day by day, lets a strategy decide what to buy and sell,
 tracks the resulting portfolio, and reports how the strategy would have
@@ -16,6 +18,16 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 ```
+
+Lint and format checks use [ruff](https://docs.astral.sh/ruff/):
+
+```bash
+ruff check .
+ruff format --check .
+```
+
+GitHub Actions runs the same checks, plus the tests on Python 3.10 to 3.13,
+on every push to `main` and every pull request.
 
 Load and validate a CSV of daily prices (for example, one exported from Yahoo
 Finance):
@@ -120,8 +132,8 @@ drawdown of -10%, because 99 is 10% below the earlier high of 110.
 
 ## Roadmap
 
-The project is built in small, self-contained milestones. Each one lands as its
-own pull request with tests.
+The project is built in small, self-contained milestones. Each one lands with its
+own tests.
 
 - [x] **1. Project setup and CSV data loader.** Package layout, a loader that
   reads daily OHLCV price data from CSV and validates it, and pytest tests.
@@ -136,8 +148,8 @@ own pull request with tests.
   portfolio together without look-ahead bias, producing an equity curve.
 - [x] **6. Performance metrics.** Total and annualized return, volatility,
   Sharpe ratio, maximum drawdown, win rate and turnover.
-- [ ] **7. Continuous integration.** GitHub Actions running tests and linting
-  on every pull request.
+- [x] **7. Continuous integration.** GitHub Actions running tests and linting
+  on every push and pull request.
 - [ ] **8. More strategies and parameter sweeps.** Momentum and mean-reversion
   strategies, and a grid search over strategy parameters.
 - [ ] **9. Dashboard.** A Streamlit app to pick a ticker, strategy and dates,
