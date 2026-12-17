@@ -67,6 +67,15 @@ strategy = MovingAverageCrossover(short_window=50, long_window=200)
 positions = strategy.target_positions(spy)
 ```
 
+Four strategies are built in:
+
+| Strategy | Invested when |
+| --- | --- |
+| `BuyAndHold()` | Always |
+| `MovingAverageCrossover(50, 200)` | The 50-day average close is above the 200-day one |
+| `Momentum(lookback=126)` | The close is higher than 126 trading days ago |
+| `MeanReversion(window=20, entry_z=-1, exit_z=0)` | From a close more than 1 standard deviation below its 20-day average until it is back above that average |
+
 To write your own, subclass `Strategy` and implement `compute_positions`.
 `target_positions` checks the result: one value per date, nothing missing,
 everything between 0 and 1. A position on day t may only use data up to day t.
@@ -130,6 +139,25 @@ summarize(result, risk_free_rate=0.04)
 For example, equity of 100, 110 and 99 has a total return of -1% and a max
 drawdown of -10%, because 99 is 10% below the earlier high of 110.
 
+`parameter_sweep` backtests every combination of settings and ranks them:
+
+```python
+from backtester import MovingAverageCrossover, parameter_sweep
+
+table = parameter_sweep(
+    prices,
+    MovingAverageCrossover,
+    {"short_window": [10, 20, 50], "long_window": [100, 200]},
+    commission_rate=0.001,
+)
+table.head()  # one row per setting, best Sharpe ratio first
+```
+
+Combinations a strategy rejects, like a short window longer than the long one,
+are skipped. A sweep shows how sensitive a strategy is to its settings. The
+top row is not a fair estimate of future results, because it was picked using
+the same data it is scored on.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands with its
@@ -150,7 +178,7 @@ own tests.
   Sharpe ratio, maximum drawdown, win rate and turnover.
 - [x] **7. Continuous integration.** GitHub Actions running tests and linting
   on every push and pull request.
-- [ ] **8. More strategies and parameter sweeps.** Momentum and mean-reversion
+- [x] **8. More strategies and parameter sweeps.** Momentum and mean-reversion
   strategies, and a grid search over strategy parameters.
 - [ ] **9. Dashboard.** A Streamlit app to pick a ticker, strategy and dates,
   then view the equity curve, drawdown chart, metrics and trades.
