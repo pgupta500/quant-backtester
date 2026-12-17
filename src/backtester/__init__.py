@@ -7,25 +7,32 @@ from backtester.metrics import drawdown, summarize
 from backtester.portfolio import Portfolio, PortfolioError, Trade
 from backtester.strategy import (
     BuyAndHold,
+    MeanReversion,
+    Momentum,
     MovingAverageCrossover,
     Strategy,
     StrategyError,
 )
+from backtester.sweep import SweepError, parameter_sweep
 
 __all__ = [
     "PRICE_COLUMNS",
     "BacktestResult",
     "BuyAndHold",
     "DataError",
+    "MeanReversion",
+    "Momentum",
     "MovingAverageCrossover",
     "Portfolio",
     "PortfolioError",
     "Strategy",
     "StrategyError",
+    "SweepError",
     "Trade",
     "download_prices",
     "drawdown",
     "load_csv",
+    "parameter_sweep",
     "run_backtest",
     "summarize",
     "validate_ohlcv",
