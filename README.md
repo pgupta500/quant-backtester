@@ -158,6 +158,21 @@ are skipped. A sweep shows how sensitive a strategy is to its settings. The
 top row is not a fair estimate of future results, because it was picked using
 the same data it is scored on.
 
+## Dashboard
+
+A Streamlit app runs a backtest from the browser:
+
+```bash
+pip install -e ".[dashboard]"
+streamlit run app.py
+```
+
+Pick a ticker and dates (or the bundled sample file), a strategy and its
+settings, and the trading costs. The page shows the equity curve next to
+buy-and-hold on the same data, the drawdown chart, every metric for both, and
+the list of trades. Downloads are cached, so changing a setting reruns the
+backtest without downloading again.
+
 ## Roadmap
 
 The project is built in small, self-contained milestones. Each one lands with its
@@ -180,7 +195,7 @@ own tests.
   on every push and pull request.
 - [x] **8. More strategies and parameter sweeps.** Momentum and mean-reversion
   strategies, and a grid search over strategy parameters.
-- [ ] **9. Dashboard.** A Streamlit app to pick a ticker, strategy and dates,
+- [x] **9. Dashboard.** A Streamlit app to pick a ticker, strategy and dates,
   then view the equity curve, drawdown chart, metrics and trades.
 - [ ] **10. Benchmarking and validation.** Comparison against a buy-and-hold
   benchmark such as SPY, and walk-forward testing to check for overfitting.
