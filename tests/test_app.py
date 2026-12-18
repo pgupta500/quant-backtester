@@ -1,0 +1,43 @@
+"""Smoke tests for the Streamlit app. Skipped when Streamlit isn't installed."""
+
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("streamlit")
+
+from streamlit.testing.v1 import AppTest  # noqa: E402
+
+APP = Path(__file__).resolve().parents[1] / "app.py"
+
+
+def run_app_with_sample_data(strategy: str) -> AppTest:
+    app = AppTest.from_file(str(APP), default_timeout=30)
+    app.session_state["source"] = "Sample file"  # No network in tests.
+    app.run()
+    app.sidebar.selectbox[0].set_value(strategy)
+    app.run()
+    return app
+
+
+def test_app_shows_results_for_sample_data():
+    app = run_app_with_sample_data("Buy and hold")
+
+    assert not app.exception
+    assert not app.error
+    assert [header.value for header in app.subheader] == [
+        "Equity curve",
+        "Drawdown",
+        "Metrics",
+        "Trades",
+    ]
+    assert app.metric[2].value == "1"
+
+
+def test_app_reports_invalid_settings():
+    app = run_app_with_sample_data("Moving average crossover")
+    app.sidebar.number_input[0].set_value(200)  # same as the long window
+    app.run()
+
+    assert not app.exception
+    assert "must be smaller than" in app.error[0].value
