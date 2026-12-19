@@ -1,5 +1,6 @@
 """A backtesting engine for trading strategies."""
 
+from backtester.benchmark import BenchmarkError, compare_to_benchmark
 from backtester.data import PRICE_COLUMNS, DataError, load_csv, validate_ohlcv
 from backtester.download import download_prices
 from backtester.engine import BacktestResult, run_backtest
@@ -14,10 +15,12 @@ from backtester.strategy import (
     StrategyError,
 )
 from backtester.sweep import SweepError, parameter_sweep
+from backtester.walkforward import WalkForwardError, WalkForwardResult, walk_forward
 
 __all__ = [
     "PRICE_COLUMNS",
     "BacktestResult",
+    "BenchmarkError",
     "BuyAndHold",
     "DataError",
     "MeanReversion",
@@ -29,6 +32,9 @@ __all__ = [
     "StrategyError",
     "SweepError",
     "Trade",
+    "WalkForwardError",
+    "WalkForwardResult",
+    "compare_to_benchmark",
     "download_prices",
     "drawdown",
     "load_csv",
@@ -36,5 +42,6 @@ __all__ = [
     "run_backtest",
     "summarize",
     "validate_ohlcv",
+    "walk_forward",
 ]
 __version__ = "0.1.0"
