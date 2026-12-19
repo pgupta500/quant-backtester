@@ -158,6 +158,53 @@ are skipped. A sweep shows how sensitive a strategy is to its settings. The
 top row is not a fair estimate of future results, because it was picked using
 the same data it is scored on.
 
+`compare_to_benchmark` measures a backtest against buying and holding another
+asset, such as SPY:
+
+```python
+from backtester import compare_to_benchmark
+
+spy = download_prices("SPY", "2015-01-01", "2025-01-01")
+compare_to_benchmark(result, spy)
+```
+
+| Metric | Meaning |
+| --- | --- |
+| `excess_return` | Annualized return minus the benchmark's |
+| `beta` | How much the strategy moves per 1% move in the benchmark |
+| `alpha` | Yearly return not explained by beta |
+| `correlation` | From -1 to 1, how closely the two move together |
+| `tracking_error` | Yearly volatility of the daily return difference |
+| `information_ratio` | Excess return per unit of tracking error |
+
+For example, if the benchmark returns +1%, -1%, +2% and 0% over four days and
+the strategy returns +2%, -1%, +3% and 0%, the strategy's beta is 1.4: it
+moves 1.4 times as much as the benchmark.
+
+`walk_forward` gives a fairer estimate than a single sweep. It picks settings
+on a training window, trades them on the following test window, then moves
+both windows forward and repeats:
+
+```python
+from backtester import Momentum, summarize, walk_forward
+
+wf = walk_forward(
+    prices,
+    Momentum,
+    {"lookback": [21, 63, 126, 252]},
+    train_days=504,  # about two years to choose settings
+    test_days=126,  # about six months to trade them
+    commission_rate=0.001,
+)
+wf.windows  # dates, chosen settings and test return for each window
+summarize(wf.out_of_sample)  # metrics of the joined test periods
+```
+
+With 1,000 days, 504 training days and 126 test days, the first window picks
+settings on days 0 to 503 and trades days 504 to 629, the second picks on
+days 126 to 629 and trades days 630 to 755, and so on. No test day is ever
+used to pick the settings it is traded with.
+
 ## Dashboard
 
 A Streamlit app runs a backtest from the browser:
@@ -197,5 +244,5 @@ own tests.
   strategies, and a grid search over strategy parameters.
 - [x] **9. Dashboard.** A Streamlit app to pick a ticker, strategy and dates,
   then view the equity curve, drawdown chart, metrics and trades.
-- [ ] **10. Benchmarking and validation.** Comparison against a buy-and-hold
+- [x] **10. Benchmarking and validation.** Comparison against a buy-and-hold
   benchmark such as SPY, and walk-forward testing to check for overfitting.
