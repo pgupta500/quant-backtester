@@ -3,6 +3,7 @@ import pytest
 
 from backtester.data import DataError
 from backtester.strategy import (
+    BollingerReversion,
     BuyAndHold,
     MeanReversion,
     Momentum,
@@ -212,3 +213,62 @@ def test_mean_reversion_rejects_bad_settings(kwargs, message):
 def test_new_strategy_names():
     assert Momentum(lookback=63).name == "Momentum (63d)"
     assert MeanReversion(window=10).name == "Mean reversion (10d)"
+
+
+# Calm, a sharp dip to 90, then a steady climb above the old level.
+DIP_THEN_CLIMB = [100, 101, 99, 100, 101, 100, 90, 92, 95, 99, 102, 103, 106, 108, 107]
+
+
+def test_bollinger_buys_below_lower_band_and_sells_at_middle():
+    prices = make_prices(DIP_THEN_CLIMB)
+
+    positions = BollingerReversion(window=5, num_std=1.5).target_positions(prices)
+
+    # Day 7: 90 is below the lower band (91.21), so buy.
+    # Day 10: 99 is back above the middle band (95.2), so sell.
+    assert positions.tolist() == [0] * 6 + [1, 1, 1] + [0] * 6
+
+
+def test_bollinger_upper_exit_holds_for_the_bigger_move():
+    prices = make_prices(DIP_THEN_CLIMB)
+
+    strategy = BollingerReversion(window=5, num_std=1.5, exit_at="upper")
+    positions = strategy.target_positions(prices)
+
+    # The climb never reaches the upper band, so it is still holding.
+    assert positions.tolist() == [0] * 6 + [1] * 9
+
+
+def test_bollinger_bandwidth_filter_skips_quiet_markets():
+    prices = make_prices(DIP_THEN_CLIMB)
+
+    # The bands are about 14% of the price apart on the dip day; requiring
+    # 20% means no trade.
+    strategy = BollingerReversion(window=5, num_std=1.5, min_bandwidth=0.20)
+    assert strategy.target_positions(prices).sum() == 0
+
+
+def test_bollinger_has_no_look_ahead():
+    prices = make_prices(DIP_THEN_CLIMB)
+    full = BollingerReversion(window=5).target_positions(prices)
+    partial = BollingerReversion(window=5).target_positions(prices.iloc[:9])
+    assert full.iloc[:9].tolist() == partial.tolist()
+
+
+@pytest.mark.parametrize(
+    "kwargs, message",
+    [
+        ({"window": 1}, "at least 2"),
+        ({"num_std": 0}, "num_std must be positive"),
+        ({"exit_at": "lower"}, "exit_at"),
+        ({"min_bandwidth": -0.1}, "can't be negative"),
+    ],
+)
+def test_bollinger_rejects_bad_settings(kwargs, message):
+    with pytest.raises(StrategyError, match=message):
+        BollingerReversion(**kwargs)
+
+
+def test_bollinger_name():
+    strategy = BollingerReversion(window=20, num_std=2.5)
+    assert strategy.name == "Bollinger reversion (20d, 2.5 std)"

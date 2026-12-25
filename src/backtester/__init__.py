@@ -4,9 +4,11 @@ from backtester.benchmark import BenchmarkError, compare_to_benchmark
 from backtester.data import PRICE_COLUMNS, DataError, load_csv, validate_ohlcv
 from backtester.download import download_prices
 from backtester.engine import BacktestResult, run_backtest
+from backtester.indicators import bollinger_bands, rolling_zscore
 from backtester.metrics import drawdown, summarize
 from backtester.portfolio import Portfolio, PortfolioError, Trade
 from backtester.strategy import (
+    BollingerReversion,
     BuyAndHold,
     MeanReversion,
     Momentum,
@@ -21,6 +23,7 @@ __all__ = [
     "PRICE_COLUMNS",
     "BacktestResult",
     "BenchmarkError",
+    "BollingerReversion",
     "BuyAndHold",
     "DataError",
     "MeanReversion",
@@ -34,11 +37,13 @@ __all__ = [
     "Trade",
     "WalkForwardError",
     "WalkForwardResult",
+    "bollinger_bands",
     "compare_to_benchmark",
     "download_prices",
     "drawdown",
     "load_csv",
     "parameter_sweep",
+    "rolling_zscore",
     "run_backtest",
     "summarize",
     "validate_ohlcv",

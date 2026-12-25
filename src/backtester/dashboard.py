@@ -16,6 +16,7 @@ import pandas as pd
 from backtester.engine import BacktestResult, run_backtest
 from backtester.metrics import drawdown, summarize
 from backtester.strategy import (
+    BollingerReversion,
     BuyAndHold,
     MeanReversion,
     Momentum,
@@ -66,6 +67,14 @@ STRATEGIES: dict[str, StrategyChoice] = {
             Param("window", "Window (days)", 20, 2, 200, 1),
             Param("entry_z", "Buy below z-score", -1.0, -4.0, 0.0, 0.1),
             Param("exit_z", "Sell above z-score", 0.0, -2.0, 4.0, 0.1),
+        ),
+    ),
+    "Bollinger band reversion": StrategyChoice(
+        BollingerReversion,
+        (
+            Param("window", "Window (days)", 20, 2, 200, 1),
+            Param("num_std", "Band width (std)", 2.0, 0.5, 4.0, 0.1),
+            Param("min_bandwidth", "Minimum band width", 0.0, 0.0, 0.5, 0.01),
         ),
     ),
 }

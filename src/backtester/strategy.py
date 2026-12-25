@@ -19,6 +19,7 @@ from abc import ABC, abstractmethod
 import pandas as pd
 
 from backtester.data import DataError
+from backtester.indicators import bollinger_bands, rolling_zscore
 
 
 class StrategyError(ValueError):
@@ -187,14 +188,79 @@ class MeanReversion(Strategy):
         return f"Mean reversion ({self.window}d)"
 
     def compute_positions(self, prices: pd.DataFrame) -> pd.Series:
-        close = prices["close"]
-        average = close.rolling(self.window).mean()
-        spread = close.rolling(self.window).std()
-        z_score = (close - average) / spread
+        z_score = rolling_zscore(prices["close"], self.window)
 
         # Mark only the days where the decision changes, then carry each
         # decision forward until the next change. Days in between keep holding.
         signal = pd.Series(float("nan"), index=prices.index)
         signal[z_score < self.entry_z] = 1.0
         signal[z_score > self.exit_z] = 0.0
+        return signal.ffill().fillna(0.0)
+
+
+class BollingerReversion(Strategy):
+    """Buy when the close drops below the lower Bollinger band.
+
+    The bands sit ``num_std`` standard deviations above and below a moving
+    average. A close below the lower band is unusually low for the recent
+    past, so the strategy buys and expects a bounce. It sells when the close
+    gets back to the middle band, or with ``exit_at="upper"`` only once it
+    reaches the upper band, which holds longer and aims for a bigger move.
+
+    Unlike ``MeanReversion``, it can also skip quiet markets: with
+    ``min_bandwidth=0.05`` it only buys when the bands are at least 5% of the
+    price apart, since a dip in a very calm market is often too small to pay
+    for trading costs.
+
+    Example with a 20-day average of 100, standard deviation of 2 and
+    ``num_std=2``: the bands are 96 and 104. A close of 95 is below 96, so
+    the strategy buys; it sells at 100 or above (middle exit) or at 104 or
+    above (upper exit).
+
+    Args:
+        window: Days in the moving average and standard deviation.
+        num_std: Band distance in standard deviations.
+        exit_at: "middle" or "upper".
+        min_bandwidth: Minimum band width, as a fraction of the middle band,
+            needed to buy. 0 turns the filter off.
+    """
+
+    EXITS = ("middle", "upper")
+
+    def __init__(
+        self,
+        window: int = 20,
+        num_std: float = 2.0,
+        exit_at: str = "middle",
+        min_bandwidth: float = 0.0,
+    ):
+        _check_positive_int("window", window)
+        if window < 2:
+            raise StrategyError("window must be at least 2 to measure spread")
+        if num_std <= 0:
+            raise StrategyError(f"num_std must be positive, got {num_std}")
+        if exit_at not in self.EXITS:
+            raise StrategyError(f"exit_at must be 'middle' or 'upper', got {exit_at!r}")
+        if min_bandwidth < 0:
+            raise StrategyError(f"min_bandwidth can't be negative, got {min_bandwidth}")
+        self.window = window
+        self.num_std = float(num_std)
+        self.exit_at = exit_at
+        self.min_bandwidth = float(min_bandwidth)
+
+    @property
+    def name(self) -> str:
+        return f"Bollinger reversion ({self.window}d, {self.num_std:g} std)"
+
+    def compute_positions(self, prices: pd.DataFrame) -> pd.Series:
+        close = prices["close"]
+        bands = bollinger_bands(close, self.window, self.num_std)
+
+        enter = (close < bands["lower"]) & (bands["bandwidth"] >= self.min_bandwidth)
+        leave = close >= bands[self.exit_at]
+
+        # Same idea as MeanReversion: mark changes, then carry them forward.
+        signal = pd.Series(float("nan"), index=prices.index)
+        signal[enter] = 1.0
+        signal[leave] = 0.0
         return signal.ffill().fillna(0.0)
