@@ -75,6 +75,20 @@ Four strategies are built in:
 | `MovingAverageCrossover(50, 200)` | The 50-day average close is above the 200-day one |
 | `Momentum(lookback=126)` | The close is higher than 126 trading days ago |
 | `MeanReversion(window=20, entry_z=-1, exit_z=0)` | From a close more than 1 standard deviation below its 20-day average until it is back above that average |
+| `BollingerReversion(window=20, num_std=2)` | From a close below the lower Bollinger band until it is back at the middle band (or the upper band with `exit_at="upper"`) |
+
+The indicators behind them are available too:
+
+```python
+from backtester import bollinger_bands, rolling_zscore
+
+bands = bollinger_bands(prices["close"], window=20, num_std=2)
+bands.tail()  # middle, upper, lower, percent_b, bandwidth
+```
+
+For closes of 12, 11, 13 and 9 with a 4-day window, the average is 11.25 and
+the standard deviation 1.71, so the 2-std bands are 7.83 and 14.67. The last
+close of 9 sits 17% of the way up from the lower band: its `percent_b` is 0.17.
 
 To write your own, subclass `Strategy` and implement `compute_positions`.
 `target_positions` checks the result: one value per date, nothing missing,
@@ -246,3 +260,24 @@ own tests.
   then view the equity curve, drawdown chart, metrics and trades.
 - [x] **10. Benchmarking and validation.** Comparison against a buy-and-hold
   benchmark such as SPY, and walk-forward testing to check for overfitting.
+
+### Phase 2
+
+- [x] **11. Bollinger band mean reversion.** Shared indicators (rolling
+  z-score, Bollinger bands with %B and bandwidth) and a strategy that buys
+  below the lower band, with a middle or upper band exit and a filter that
+  skips quiet markets.
+- [ ] **12. Pairs trading.** Trade the spread between two related tickers when
+  it moves unusually far from its normal level.
+- [ ] **13. Position sizing.** Size positions by volatility targeting or a
+  fraction of the Kelly bet instead of always going all in.
+- [ ] **14. Risk limits.** Stop-losses, a maximum position size and a
+  drawdown limit that moves to cash after a large loss.
+- [ ] **15. Multi-ticker portfolio.** Hold several tickers at once with target
+  weights and periodic rebalancing.
+- [ ] **16. Overfitting warnings.** Flag sweep results whose best settings do
+  much worse in walk-forward testing than in sample.
+- [ ] **17. Stronger CI.** Test coverage reporting and type checking on top of
+  the existing lint and test jobs.
+- [ ] **18. README refresh.** Architecture overview, example results and a
+  quick-start walkthrough.
