@@ -6,6 +6,7 @@ from backtester.download import download_prices
 from backtester.engine import BacktestResult, run_backtest
 from backtester.indicators import bollinger_bands, rolling_zscore
 from backtester.metrics import drawdown, summarize
+from backtester.pairs import PairsError, PairsResult, run_pairs_backtest
 from backtester.portfolio import Portfolio, PortfolioError, Trade
 from backtester.strategy import (
     BollingerReversion,
@@ -29,6 +30,8 @@ __all__ = [
     "MeanReversion",
     "Momentum",
     "MovingAverageCrossover",
+    "PairsError",
+    "PairsResult",
     "Portfolio",
     "PortfolioError",
     "Strategy",
@@ -44,6 +47,7 @@ __all__ = [
     "load_csv",
     "parameter_sweep",
     "rolling_zscore",
+    "run_pairs_backtest",
     "run_backtest",
     "summarize",
     "validate_ohlcv",
