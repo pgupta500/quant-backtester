@@ -219,6 +219,38 @@ settings on days 0 to 503 and trades days 504 to 629, the second picks on
 days 126 to 629 and trades days 630 to 755, and so on. No test day is ever
 used to pick the settings it is traded with.
 
+`run_pairs_backtest` trades the gap between two related stocks. When one
+falls behind the other by more than usual, it buys the laggard and sells the
+leader short, then exits once the gap closes:
+
+```python
+from backtester import download_prices, run_pairs_backtest
+
+ko = download_prices("KO", "2015-01-01", "2025-01-01")
+pep = download_prices("PEP", "2015-01-01", "2025-01-01")
+pairs = run_pairs_backtest(
+    ko,
+    pep,
+    window=60,
+    entry_z=2.0,
+    exit_z=0.5,
+    commission_rate=0.001,
+    names=("KO", "PEP"),
+)
+pairs.summary()  # the usual metrics; win rate is per round trip
+pairs.trades  # entry, exit, direction, hedge ratio and return of each trade
+```
+
+Each day a regression of log(KO) on log(PEP) over the last 60 days gives a
+hedge ratio, and the spread is how far today's KO price sits from what that
+fit predicts. A spread z-score of -2.3 means KO is unusually cheap, so the
+backtest buys KO and shorts PEP. With a hedge ratio of 0.8, that is
+1 / 1.8 = 56% of the account long KO and 0.8 / 1.8 = 44% short PEP. It exits
+when the z-score is back within 0.5. A decision made at one close is traded
+at the next close, and the hedge ratio is fixed for the life of each trade.
+The window should cover a full cycle of the gap: too short a window keeps
+chasing the gap instead of waiting for it to close.
+
 ## Dashboard
 
 A Streamlit app runs a backtest from the browser:
@@ -267,7 +299,7 @@ own tests.
   z-score, Bollinger bands with %B and bandwidth) and a strategy that buys
   below the lower band, with a middle or upper band exit and a filter that
   skips quiet markets.
-- [ ] **12. Pairs trading.** Trade the spread between two related tickers when
+- [x] **12. Pairs trading.** Trade the spread between two related tickers when
   it moves unusually far from its normal level.
 - [ ] **13. Position sizing.** Size positions by volatility targeting or a
   fraction of the Kelly bet instead of always going all in.
