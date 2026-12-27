@@ -131,6 +131,28 @@ day's open. Acting on a signal only after it could really be known avoids
 look-ahead bias. For example, if the signal turns on at Monday's close, the
 buy happens at Tuesday's open, and Monday's equity is still all cash.
 
+A sizer decides how much to invest when a strategy is in. Wrap any strategy
+with `SizedStrategy`:
+
+```python
+from backtester import SizedStrategy, VolatilityTarget
+
+strategy = SizedStrategy(MovingAverageCrossover(50, 200), VolatilityTarget(0.15))
+result = run_backtest(prices, strategy, commission_rate=0.001)
+```
+
+| Sizer | Invests |
+| --- | --- |
+| `FixedFraction(0.5)` | Half of each signal |
+| `VolatilityTarget(target=0.15, window=20)` | Enough to aim for 15% yearly volatility, never more than all in |
+| `FractionalKelly(fraction=0.5, window=60)` | Half the Kelly bet, mean / variance of recent daily returns, capped at all in |
+
+For example, if a stock's recent daily returns swing by 1.89%, its yearly
+volatility is 1.89% * sqrt(252) = 30%, so a 15% target holds half a position.
+Sizers that change every day also trade a little every day, so check the
+turnover in `summarize` when costs matter. The dashboard has a sizing menu
+too.
+
 `summarize` scores a finished backtest:
 
 ```python
@@ -301,7 +323,7 @@ own tests.
   skips quiet markets.
 - [x] **12. Pairs trading.** Trade the spread between two related tickers when
   it moves unusually far from its normal level.
-- [ ] **13. Position sizing.** Size positions by volatility targeting or a
+- [x] **13. Position sizing.** Size positions by volatility targeting or a
   fraction of the Kelly bet instead of always going all in.
 - [ ] **14. Risk limits.** Stop-losses, a maximum position size and a
   drawdown limit that moves to cash after a large loss.
