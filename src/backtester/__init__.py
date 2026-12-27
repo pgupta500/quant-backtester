@@ -8,6 +8,13 @@ from backtester.indicators import bollinger_bands, rolling_zscore
 from backtester.metrics import drawdown, summarize
 from backtester.pairs import PairsError, PairsResult, run_pairs_backtest
 from backtester.portfolio import Portfolio, PortfolioError, Trade
+from backtester.sizing import (
+    FixedFraction,
+    FractionalKelly,
+    SizedStrategy,
+    Sizer,
+    VolatilityTarget,
+)
 from backtester.strategy import (
     BollingerReversion,
     BuyAndHold,
@@ -27,17 +34,22 @@ __all__ = [
     "BollingerReversion",
     "BuyAndHold",
     "DataError",
+    "FixedFraction",
+    "FractionalKelly",
     "MeanReversion",
     "Momentum",
     "MovingAverageCrossover",
     "PairsError",
     "PairsResult",
     "Portfolio",
+    "SizedStrategy",
+    "Sizer",
     "PortfolioError",
     "Strategy",
     "StrategyError",
     "SweepError",
     "Trade",
+    "VolatilityTarget",
     "WalkForwardError",
     "WalkForwardResult",
     "bollinger_bands",
