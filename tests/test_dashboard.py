@@ -80,3 +80,31 @@ def test_run_compares_strategy_with_buy_and_hold():
     assert table.loc["trades", "Buy and hold"] == "1"
     assert table.loc["total_return", "Buy and hold"].endswith("%")
     assert isinstance(table, pd.DataFrame)
+
+
+def test_every_sizer_builds_from_its_defaults():
+    from backtester.dashboard import SIZERS
+
+    for sizer_name in SIZERS:
+        build_strategy("Buy and hold", {}, sizer_name)
+
+
+def test_sizer_wraps_the_strategy():
+    from backtester.sizing import SizedStrategy, VolatilityTarget
+
+    strategy = build_strategy(
+        "Momentum",
+        {"lookback": 20},
+        "Volatility target",
+        {"target": 0.1, "window": 10.0},
+    )
+
+    assert isinstance(strategy, SizedStrategy)
+    assert isinstance(strategy.sizer, VolatilityTarget)
+    assert strategy.sizer.window == 10
+    assert strategy.name == "Momentum (20d), 10% vol target"
+
+
+def test_no_sizer_returns_the_plain_strategy():
+    strategy = build_strategy("Momentum", {}, "None (all in)")
+    assert strategy.name == "Momentum (126d)"

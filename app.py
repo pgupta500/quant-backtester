@@ -13,7 +13,7 @@ from datetime import date
 import streamlit as st
 
 from backtester import DataError, StrategyError, download_prices, load_csv
-from backtester.dashboard import STRATEGIES, build_strategy, run_dashboard
+from backtester.dashboard import SIZERS, STRATEGIES, build_strategy, run_dashboard
 
 SAMPLE_DATA = "tests/fixtures/sample_prices.csv"
 
@@ -46,6 +46,19 @@ with st.sidebar:
             step=param.step,
         )
 
+    st.header("Position sizing")
+    sizer_name = st.selectbox("Sizing", list(SIZERS))
+    sizer_settings = {}
+    for param in SIZERS[sizer_name].params:
+        sizer_settings[param.name] = st.number_input(
+            param.label,
+            min_value=param.min_value,
+            max_value=param.max_value,
+            value=param.default,
+            step=param.step,
+            key=f"sizer_{param.name}",
+        )
+
     st.header("Costs")
     initial_cash = st.number_input(
         "Starting cash ($)", 1_000.0, 10_000_000.0, 100_000.0
@@ -67,7 +80,7 @@ try:
             st.stop()
     else:
         prices = load_csv(SAMPLE_DATA)
-    strategy = build_strategy(strategy_name, settings)
+    strategy = build_strategy(strategy_name, settings, sizer_name, sizer_settings)
     run = run_dashboard(prices, strategy, initial_cash, commission, slippage)
 except (DataError, StrategyError, ValueError) as error:
     st.error(str(error))

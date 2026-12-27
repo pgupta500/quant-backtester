@@ -41,3 +41,13 @@ def test_app_reports_invalid_settings():
 
     assert not app.exception
     assert "must be smaller than" in app.error[0].value
+
+
+def test_app_runs_with_position_sizing():
+    app = run_app_with_sample_data("Buy and hold")
+    app.sidebar.selectbox[1].set_value("Fixed fraction")
+    app.run()
+
+    assert not app.exception
+    assert not app.error
+    assert "50% fixed" in app.caption[0].value

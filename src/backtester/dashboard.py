@@ -15,6 +15,12 @@ import pandas as pd
 
 from backtester.engine import BacktestResult, run_backtest
 from backtester.metrics import drawdown, summarize
+from backtester.sizing import (
+    FixedFraction,
+    FractionalKelly,
+    SizedStrategy,
+    VolatilityTarget,
+)
 from backtester.strategy import (
     BollingerReversion,
     BuyAndHold,
@@ -41,7 +47,7 @@ class Param:
 class StrategyChoice:
     """A strategy the dashboard can run, and the settings it takes."""
 
-    factory: Callable[..., Strategy]
+    factory: Callable[..., Any]
     params: tuple[Param, ...] = ()
 
 
@@ -80,13 +86,34 @@ STRATEGIES: dict[str, StrategyChoice] = {
 }
 
 
-def build_strategy(name: str, settings: dict[str, Any]) -> Strategy:
-    """Create the named strategy. Whole-number settings become ints.
+SIZERS: dict[str, StrategyChoice] = {
+    "None (all in)": StrategyChoice(lambda: None),
+    "Fixed fraction": StrategyChoice(
+        FixedFraction, (Param("fraction", "Fraction invested", 0.5, 0.05, 1.0, 0.05),)
+    ),
+    "Volatility target": StrategyChoice(
+        VolatilityTarget,
+        (
+            Param("target", "Target yearly volatility", 0.15, 0.02, 1.0, 0.01),
+            Param("window", "Volatility window (days)", 20, 2, 200, 1),
+        ),
+    ),
+    "Fractional Kelly": StrategyChoice(
+        FractionalKelly,
+        (
+            Param("fraction", "Share of Kelly bet", 0.5, 0.05, 1.0, 0.05),
+            Param("window", "Estimate window (days)", 60, 2, 400, 1),
+        ),
+    ),
+}
+
+
+def _build(choice: StrategyChoice, settings: dict[str, Any]) -> Any:
+    """Call a choice's factory. Whole-number settings become ints.
 
     Sliders return floats such as 50.0, but window lengths must be ints, so
     a setting whose default is a whole number with step 1 is converted.
     """
-    choice = STRATEGIES[name]
     kwargs = {}
     for param in choice.params:
         value = settings.get(param.name, param.default)
@@ -94,6 +121,18 @@ def build_strategy(name: str, settings: dict[str, Any]) -> Strategy:
             value = int(value)
         kwargs[param.name] = value
     return choice.factory(**kwargs)
+
+
+def build_strategy(
+    name: str,
+    settings: dict[str, Any],
+    sizer_name: str = "None (all in)",
+    sizer_settings: dict[str, Any] | None = None,
+) -> Strategy:
+    """Create the named strategy, wrapped in the named sizer if there is one."""
+    strategy = _build(STRATEGIES[name], settings)
+    sizer = _build(SIZERS[sizer_name], sizer_settings or {})
+    return strategy if sizer is None else SizedStrategy(strategy, sizer)
 
 
 @dataclass(frozen=True)
