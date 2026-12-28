@@ -153,6 +153,32 @@ Sizers that change every day also trade a little every day, so check the
 turnover in `summarize` when costs matter. The dashboard has a sizing menu
 too.
 
+Risk limits can override any strategy. Pass them to `run_backtest`:
+
+```python
+from backtester import RiskLimits
+
+result = run_backtest(
+    prices,
+    MovingAverageCrossover(50, 200),
+    risk=RiskLimits(stop_loss=0.10, take_profit=0.30, max_drawdown=0.20),
+)
+result.risk_events  # date, rule, price and equity each time a limit fired
+```
+
+| Limit | Effect |
+| --- | --- |
+| `stop_loss=0.10` | Sell if the close is 10% below the average buy price |
+| `take_profit=0.30` | Sell if the close is 30% above the average buy price |
+| `max_drawdown=0.20` | Go to cash for good once equity is 20% below its peak |
+| `max_position=0.8` | Never hold more than 80% of the account |
+
+Limits are checked at each close and acted on at the next open, like every
+other trade. For example, buy at 100 with a 10% stop and the stop sits at 90:
+a close of 89 sells at the next day's open. After a stop or a take-profit,
+the strategy has to switch its signal off before it can buy again, so it
+doesn't jump straight back into the same falling stock.
+
 `summarize` scores a finished backtest:
 
 ```python
@@ -325,7 +351,7 @@ own tests.
   it moves unusually far from its normal level.
 - [x] **13. Position sizing.** Size positions by volatility targeting or a
   fraction of the Kelly bet instead of always going all in.
-- [ ] **14. Risk limits.** Stop-losses, a maximum position size and a
+- [x] **14. Risk limits.** Stop-losses, a maximum position size and a
   drawdown limit that moves to cash after a large loss.
 - [ ] **15. Multi-ticker portfolio.** Hold several tickers at once with target
   weights and periodic rebalancing.
