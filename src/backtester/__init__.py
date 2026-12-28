@@ -8,6 +8,7 @@ from backtester.indicators import bollinger_bands, rolling_zscore
 from backtester.metrics import drawdown, summarize
 from backtester.pairs import PairsError, PairsResult, run_pairs_backtest
 from backtester.portfolio import Portfolio, PortfolioError, Trade
+from backtester.risk import RiskError, RiskLimits
 from backtester.sizing import (
     FixedFraction,
     FractionalKelly,
@@ -45,6 +46,8 @@ __all__ = [
     "SizedStrategy",
     "Sizer",
     "PortfolioError",
+    "RiskError",
+    "RiskLimits",
     "Strategy",
     "StrategyError",
     "SweepError",

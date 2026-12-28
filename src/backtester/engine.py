@@ -22,12 +22,13 @@ Example with three days and a strategy that switches on at the first close:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pandas as pd
 
 from backtester.data import validate_ohlcv
 from backtester.portfolio import Portfolio
+from backtester.risk import RISK_EVENT_COLUMNS, RiskLimits, RiskManager
 from backtester.strategy import Strategy
 
 
@@ -41,6 +42,7 @@ class BacktestResult:
         signals: Target position the strategy chose at each day's close.
         trades: One row per executed trade (see ``Portfolio.trade_log``).
         initial_cash: Starting cash.
+        risk_events: One row per risk limit that fired (see ``RiskLimits``).
     """
 
     strategy_name: str
@@ -48,6 +50,9 @@ class BacktestResult:
     signals: pd.Series
     trades: pd.DataFrame
     initial_cash: float
+    risk_events: pd.DataFrame = field(
+        default_factory=lambda: pd.DataFrame(columns=list(RISK_EVENT_COLUMNS))
+    )
 
     @property
     def returns(self) -> pd.Series:
@@ -71,6 +76,7 @@ def run_backtest(
     initial_cash: float = 100_000.0,
     commission_rate: float = 0.0,
     slippage_rate: float = 0.0,
+    risk: RiskLimits | None = None,
 ) -> BacktestResult:
     """Simulate trading ``strategy`` on ``prices``.
 
@@ -80,6 +86,7 @@ def run_backtest(
         initial_cash: Starting cash.
         commission_rate: Fee per trade as a fraction of its value.
         slippage_rate: Fill price penalty as a fraction of the open.
+        risk: Optional stop-loss, take-profit, drawdown and position limits.
 
     Returns:
         A ``BacktestResult`` with the equity curve, signals and trades.
@@ -92,13 +99,20 @@ def run_backtest(
         slippage_rate=slippage_rate,
     )
 
+    risk_manager = RiskManager(risk or RiskLimits())
+
     equity = []
     pending_target = None  # Decided at yesterday's close, traded at today's open.
     for day in prices.itertuples():
         if pending_target is not None:
-            portfolio.rebalance(day.Index, day.open, pending_target)
-        equity.append(portfolio.equity(day.close))
-        pending_target = signals.loc[day.Index]
+            shares_before = portfolio.shares
+            trade = portfolio.rebalance(day.Index, day.open, pending_target)
+            if trade is not None:
+                risk_manager.record_fill(trade, shares_before)
+        value = portfolio.equity(day.close)
+        equity.append(value)
+        risk_manager.check(day.Index, day.close, value, portfolio.shares)
+        pending_target = risk_manager.target(float(signals.loc[day.Index]))
     # The final day's signal is never traded: there is no next open.
 
     return BacktestResult(
@@ -107,4 +121,5 @@ def run_backtest(
         signals=signals,
         trades=portfolio.trade_log(),
         initial_cash=portfolio.initial_cash,
+        risk_events=risk_manager.event_log(),
     )
