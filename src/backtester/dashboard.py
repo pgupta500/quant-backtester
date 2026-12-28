@@ -15,6 +15,7 @@ import pandas as pd
 
 from backtester.engine import BacktestResult, run_backtest
 from backtester.metrics import drawdown, summarize
+from backtester.risk import RiskLimits
 from backtester.sizing import (
     FixedFraction,
     FractionalKelly,
@@ -190,20 +191,43 @@ def format_metric(name: str, value: float) -> str:
     return f"{value:.2f}"
 
 
+def build_risk_limits(
+    stop_loss_pct: float = 0.0,
+    take_profit_pct: float = 0.0,
+    max_drawdown_pct: float = 0.0,
+) -> RiskLimits | None:
+    """Turn sidebar percentages into ``RiskLimits``. 0 turns a limit off.
+
+    Example: stop loss 10 and the rest 0 gives ``RiskLimits(stop_loss=0.10)``.
+    """
+    limits = {
+        "stop_loss": stop_loss_pct,
+        "take_profit": take_profit_pct,
+        "max_drawdown": max_drawdown_pct,
+    }
+    chosen = {name: pct / 100 for name, pct in limits.items() if pct > 0}
+    return RiskLimits(**chosen) if chosen else None
+
+
 def run_dashboard(
     prices: pd.DataFrame,
     strategy: Strategy,
     initial_cash: float = 100_000.0,
     commission_rate: float = 0.0,
     slippage_rate: float = 0.0,
+    risk: RiskLimits | None = None,
 ) -> DashboardRun:
-    """Backtest ``strategy`` and buy-and-hold with the same money and costs."""
+    """Backtest ``strategy`` and buy-and-hold with the same money and costs.
+
+    Risk limits apply to the strategy only, so the benchmark stays plain
+    buy-and-hold.
+    """
     options = dict(
         initial_cash=initial_cash,
         commission_rate=commission_rate,
         slippage_rate=slippage_rate,
     )
     return DashboardRun(
-        result=run_backtest(prices, strategy, **options),
+        result=run_backtest(prices, strategy, risk=risk, **options),
         benchmark=run_backtest(prices, BuyAndHold(), **options),
     )

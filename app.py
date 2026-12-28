@@ -13,7 +13,13 @@ from datetime import date
 import streamlit as st
 
 from backtester import DataError, StrategyError, download_prices, load_csv
-from backtester.dashboard import SIZERS, STRATEGIES, build_strategy, run_dashboard
+from backtester.dashboard import (
+    SIZERS,
+    STRATEGIES,
+    build_risk_limits,
+    build_strategy,
+    run_dashboard,
+)
 
 SAMPLE_DATA = "tests/fixtures/sample_prices.csv"
 
@@ -59,6 +65,12 @@ with st.sidebar:
             key=f"sizer_{param.name}",
         )
 
+    st.header("Risk limits")
+    st.caption("0 turns a limit off.")
+    stop_loss = st.number_input("Stop loss (%)", 0.0, 99.0, 0.0, step=1.0)
+    take_profit = st.number_input("Take profit (%)", 0.0, 1000.0, 0.0, step=5.0)
+    max_drawdown = st.number_input("Max drawdown (%)", 0.0, 99.0, 0.0, step=5.0)
+
     st.header("Costs")
     initial_cash = st.number_input(
         "Starting cash ($)", 1_000.0, 10_000_000.0, 100_000.0
@@ -81,7 +93,8 @@ try:
     else:
         prices = load_csv(SAMPLE_DATA)
     strategy = build_strategy(strategy_name, settings, sizer_name, sizer_settings)
-    run = run_dashboard(prices, strategy, initial_cash, commission, slippage)
+    risk = build_risk_limits(stop_loss, take_profit, max_drawdown)
+    run = run_dashboard(prices, strategy, initial_cash, commission, slippage, risk)
 except (DataError, StrategyError, ValueError) as error:
     st.error(str(error))
     st.stop()
@@ -107,6 +120,10 @@ st.area_chart(run.drawdown_chart())
 
 st.subheader("Metrics")
 st.table(run.metrics_table())
+
+if not result.risk_events.empty:
+    st.subheader("Risk limits that fired")
+    st.dataframe(result.risk_events, hide_index=True)
 
 st.subheader("Trades")
 if result.trades.empty:

@@ -51,3 +51,15 @@ def test_app_runs_with_position_sizing():
     assert not app.exception
     assert not app.error
     assert "50% fixed" in app.caption[0].value
+
+
+def test_app_runs_with_risk_limits():
+    app = run_app_with_sample_data("Buy and hold")
+    stop_loss = next(
+        box for box in app.sidebar.number_input if box.label == "Stop loss (%)"
+    )
+    stop_loss.set_value(0.5)
+    app.run()
+
+    assert not app.exception
+    assert "Risk limits that fired" in [header.value for header in app.subheader]

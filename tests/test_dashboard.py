@@ -108,3 +108,24 @@ def test_sizer_wraps_the_strategy():
 def test_no_sizer_returns_the_plain_strategy():
     strategy = build_strategy("Momentum", {}, "None (all in)")
     assert strategy.name == "Momentum (126d)"
+
+
+def test_risk_limits_from_percentages():
+    from backtester.dashboard import build_risk_limits
+
+    assert build_risk_limits(0, 0, 0) is None
+    limits = build_risk_limits(stop_loss_pct=10, max_drawdown_pct=25)
+    assert limits.stop_loss == pytest.approx(0.10)
+    assert limits.take_profit is None
+    assert limits.max_drawdown == pytest.approx(0.25)
+
+
+def test_risk_limits_apply_to_the_strategy_only():
+    from backtester.dashboard import build_risk_limits
+
+    prices = load_csv(SAMPLE)
+    strategy = build_strategy("Buy and hold", {})
+    run = run_dashboard(prices, strategy, risk=build_risk_limits(stop_loss_pct=0.5))
+
+    assert not run.result.risk_events.empty
+    assert run.benchmark.risk_events.empty
