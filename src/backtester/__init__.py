@@ -6,6 +6,11 @@ from backtester.download import download_prices
 from backtester.engine import BacktestResult, run_backtest
 from backtester.indicators import bollinger_bands, rolling_zscore
 from backtester.metrics import drawdown, summarize
+from backtester.multiasset import (
+    PortfolioBacktestError,
+    PortfolioBacktestResult,
+    run_portfolio_backtest,
+)
 from backtester.pairs import PairsError, PairsResult, run_pairs_backtest
 from backtester.portfolio import Portfolio, PortfolioError, Trade
 from backtester.risk import RiskError, RiskLimits
@@ -45,6 +50,8 @@ __all__ = [
     "Portfolio",
     "SizedStrategy",
     "Sizer",
+    "PortfolioBacktestError",
+    "PortfolioBacktestResult",
     "PortfolioError",
     "RiskError",
     "RiskLimits",
@@ -63,6 +70,7 @@ __all__ = [
     "parameter_sweep",
     "rolling_zscore",
     "run_pairs_backtest",
+    "run_portfolio_backtest",
     "run_backtest",
     "summarize",
     "validate_ohlcv",
