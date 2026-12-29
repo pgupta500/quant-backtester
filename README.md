@@ -299,6 +299,32 @@ at the next close, and the hedge ratio is fixed for the life of each trade.
 The window should cover a full cycle of the gap: too short a window keeps
 chasing the gap instead of waiting for it to close.
 
+`run_portfolio_backtest` holds several tickers at target weights and
+rebalances them on a schedule:
+
+```python
+from backtester import download_prices, run_portfolio_backtest
+
+prices = {
+    ticker: download_prices(ticker, "2015-01-01", "2025-01-01")
+    for ticker in ("SPY", "TLT", "GLD")
+}
+portfolio = run_portfolio_backtest(
+    prices,
+    {"SPY": 0.6, "TLT": 0.3, "GLD": 0.1},
+    rebalance="monthly",  # or "daily", "weekly", "quarterly", "never"
+    commission_rate=0.001,
+)
+portfolio.summary()
+portfolio.weights  # each ticker's share of the account at every close
+```
+
+For example, 60% SPY and 40% TLT with $100,000 starts as $60,000 and
+$40,000. If SPY rises 20% and TLT stays flat, the account is $112,000 with
+SPY at 64% of it, so the next rebalance sells $4,800 of SPY and buys $4,800
+of TLT to get back to 60/40. Weights that add up to less than 1 keep the rest
+in cash, and leaving out the weights splits the account equally.
+
 ## Dashboard
 
 A Streamlit app runs a backtest from the browser:
@@ -353,7 +379,7 @@ own tests.
   fraction of the Kelly bet instead of always going all in.
 - [x] **14. Risk limits.** Stop-losses, a maximum position size and a
   drawdown limit that moves to cash after a large loss.
-- [ ] **15. Multi-ticker portfolio.** Hold several tickers at once with target
+- [x] **15. Multi-ticker portfolio.** Hold several tickers at once with target
   weights and periodic rebalancing.
 - [ ] **16. Overfitting warnings.** Flag sweep results whose best settings do
   much worse in walk-forward testing than in sample.
