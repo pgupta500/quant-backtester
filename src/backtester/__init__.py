@@ -11,6 +11,7 @@ from backtester.multiasset import (
     PortfolioBacktestResult,
     run_portfolio_backtest,
 )
+from backtester.overfitting import OverfittingReport, overfitting_report
 from backtester.pairs import PairsError, PairsResult, run_pairs_backtest
 from backtester.portfolio import Portfolio, PortfolioError, Trade
 from backtester.risk import RiskError, RiskLimits
@@ -45,6 +46,7 @@ __all__ = [
     "MeanReversion",
     "Momentum",
     "MovingAverageCrossover",
+    "OverfittingReport",
     "PairsError",
     "PairsResult",
     "Portfolio",
@@ -67,6 +69,7 @@ __all__ = [
     "download_prices",
     "drawdown",
     "load_csv",
+    "overfitting_report",
     "parameter_sweep",
     "rolling_zscore",
     "run_pairs_backtest",
