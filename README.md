@@ -267,6 +267,37 @@ settings on days 0 to 503 and trades days 504 to 629, the second picks on
 days 126 to 629 and trades days 630 to 755, and so on. No test day is ever
 used to pick the settings it is traded with.
 
+`overfitting_report` puts the two side by side and warns when the sweep's
+winner falls apart on unseen data:
+
+```python
+from backtester import Momentum, overfitting_report
+
+report = overfitting_report(
+    prices,
+    Momentum,
+    {"lookback": [21, 63, 126, 252]},
+    train_days=504,
+    test_days=126,
+)
+print(report.summary())
+report.sweep  # every setting scored on the whole history, best first
+```
+
+Example output for a strategy that fades on new data:
+
+```text
+Best settings in sample: {'lookback': 63}
+sharpe_ratio: 1.20 in sample, 0.30 out of sample
+Warning: Out of sample keeps only 25% of the in-sample sharpe_ratio (0.30 vs 1.20).
+```
+
+It warns in three cases: the out-of-sample score keeps less than half of the
+in-sample one (as above, 0.30 / 1.20 = 25%), a positive in-sample score turns
+zero or negative out of sample, or the walk-forward windows keep picking
+different settings. On random prices it usually fires, which is the point:
+a sweep always finds a winner, even when there is nothing to find.
+
 `run_pairs_backtest` trades the gap between two related stocks. When one
 falls behind the other by more than usual, it buys the laggard and sells the
 leader short, then exits once the gap closes:
@@ -381,7 +412,7 @@ own tests.
   drawdown limit that moves to cash after a large loss.
 - [x] **15. Multi-ticker portfolio.** Hold several tickers at once with target
   weights and periodic rebalancing.
-- [ ] **16. Overfitting warnings.** Flag sweep results whose best settings do
+- [x] **16. Overfitting warnings.** Flag sweep results whose best settings do
   much worse in walk-forward testing than in sample.
 - [ ] **17. Stronger CI.** Test coverage reporting and type checking on top of
   the existing lint and test jobs.
