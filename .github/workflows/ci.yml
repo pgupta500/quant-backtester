@@ -20,6 +20,20 @@ jobs:
       - name: Check formatting
         run: ruff format --check .
 
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the package and dev tools
+        run: pip install -e ".[dev]"
+      - name: Check types
+        run: mypy
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -35,5 +49,5 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install the package, dashboard and test tools
         run: pip install -e ".[dev,dashboard]"
-      - name: Run tests
-        run: pytest -q
+      - name: Run tests with coverage
+        run: pytest -q --cov --cov-report=term-missing
