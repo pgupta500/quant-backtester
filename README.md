@@ -19,15 +19,22 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Lint and format checks use [ruff](https://docs.astral.sh/ruff/):
+Lint and format checks use [ruff](https://docs.astral.sh/ruff/), type checks
+use [mypy](https://mypy-lang.org/), and test coverage uses pytest-cov:
 
 ```bash
 ruff check .
 ruff format --check .
+mypy
+pytest --cov --cov-report=term-missing
 ```
 
-GitHub Actions runs the same checks, plus the tests on Python 3.10 to 3.13,
-on every push to `main` and every pull request.
+The coverage report lists, for each module, the share of lines and branches
+the tests run and the line numbers they miss. For example, `92%` with
+`41-43` missing means lines 41 to 43 never ran during the tests.
+
+GitHub Actions runs all of these on every push to `main` and every pull
+request: lint, types, and the tests with coverage on Python 3.10 to 3.13.
 
 Load and validate a CSV of daily prices (for example, one exported from Yahoo
 Finance):
@@ -414,7 +421,7 @@ own tests.
   weights and periodic rebalancing.
 - [x] **16. Overfitting warnings.** Flag sweep results whose best settings do
   much worse in walk-forward testing than in sample.
-- [ ] **17. Stronger CI.** Test coverage reporting and type checking on top of
+- [x] **17. Stronger CI.** Test coverage reporting and type checking on top of
   the existing lint and test jobs.
 - [ ] **18. README refresh.** Architecture overview, example results and a
   quick-start walkthrough.
