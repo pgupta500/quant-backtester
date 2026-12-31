@@ -222,12 +222,17 @@ def run_dashboard(
     Risk limits apply to the strategy only, so the benchmark stays plain
     buy-and-hold.
     """
-    options = dict(
-        initial_cash=initial_cash,
-        commission_rate=commission_rate,
-        slippage_rate=slippage_rate,
-    )
+
+    def backtest(chosen: Strategy, limits: RiskLimits | None = None):
+        return run_backtest(
+            prices,
+            chosen,
+            initial_cash=initial_cash,
+            commission_rate=commission_rate,
+            slippage_rate=slippage_rate,
+            risk=limits,
+        )
+
     return DashboardRun(
-        result=run_backtest(prices, strategy, risk=risk, **options),
-        benchmark=run_backtest(prices, BuyAndHold(), **options),
+        result=backtest(strategy, risk), benchmark=backtest(BuyAndHold())
     )

@@ -17,6 +17,8 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    "mypy>=1.10",
+    "pytest-cov>=5.0",
 ]
 dashboard = [
     "streamlit>=1.30",
@@ -36,3 +38,22 @@ target-version = "py310"
 [tool.ruff.lint]
 # pycodestyle, pyflakes, import order, common bugs, and modern syntax
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+files = ["src", "app.py"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+# These libraries ship without type hints, so their objects are treated as Any.
+module = ["pandas.*", "yfinance.*", "streamlit.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["backtester"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
